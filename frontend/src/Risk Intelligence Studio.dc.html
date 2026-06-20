@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0,0" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Segoe UI",-apple-system,system-ui,"Helvetica Neue",Arial,sans-serif;background:#000000;color:#E8E8EA;-webkit-font-smoothing:antialiased;font-size:13px}
+  ::selection{background:rgba(0,120,212,.20)}
+  input,textarea{font-family:inherit}
+  .scroll::-webkit-scrollbar{width:10px;height:10px}
+  .scroll::-webkit-scrollbar-thumb{background:#2E2E33;border-radius:0;border:2px solid #000000}
+  .scroll::-webkit-scrollbar-track{background:transparent}
+  .mi{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes typingDot{0%,80%,100%{transform:scale(.4);opacity:.3}40%{transform:scale(1);opacity:1}}
+</style>
+</helmet>
+
+<template id="__bundler_thumbnail">
+  <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" rx="14" fill="#000000"/>
+    <rect x="30" y="30" width="40" height="40" rx="9" fill="#2178D4"/>
+    <path d="M50 40 L60 45 V53 C60 60 50 64 50 64 C50 64 40 60 40 53 V45 Z" fill="#fff"/>
+  </svg>
+</template>
+
+<div style="display:flex;height:100vh;width:100%;overflow:hidden;background:#000000;--accent:{{ accent }}">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside style="width:264px;min-width:264px;background:#000000;border-right:1px solid #1E1E22;display:flex;flex-direction:column;height:100vh">
+    <div style="padding:14px 16px 10px;display:flex;align-items:center;gap:10px">
+      <div style="width:23px;height:23px;border-radius:5px;background:{{ accent }};display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12px">M</div>
+      <span style="font-weight:700;font-size:14px;color:#F4F4F6;letter-spacing:-.2px">Mavim Risk</span>
+      <span style="margin-left:auto;font-size:9px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:{{ accent }};background:{{ accentSoft }};border:1px solid {{ accentBorder }};padding:2px 7px;border-radius:3px">Agent</span>
+    </div>
+
+    <button onClick="{{ newChat }}" style="margin:4px 14px 12px;padding:10px 14px;border:1px solid {{ accentBorder }};border-radius:3px;background:{{ accentSoft }};color:{{ accent }};font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;justify-content:center" style-hover="background:{{ accent }}22">
+      <span class="mi" style="font-size:18px">add</span> New Risk Analysis
+    </button>
+
+    <div class="scroll" style="flex:1;overflow-y:auto;padding:0 10px 10px">
+      <sc-for list="{{ navGroups }}" as="g" hint-placeholder-count="4">
+        <div style="margin-bottom:3px">
+          <sc-if value="{{ g.hasLabel }}" hint-placeholder-val="{{ true }}">
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#70707A;padding:12px 10px 5px">{{ g.label }}</div>
+          </sc-if>
+          <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+            <div onClick="{{ it.go }}" style="display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:3px;cursor:pointer;font-size:13px;color:{{ it.color }};font-weight:{{ it.weight }};background:{{ it.bg }};position:relative" style-hover="background:#161619">
+              <span class="mi" style="font-size:18px;color:{{ it.iconColor }}">{{ it.icon }}</span>
+              {{ it.name }}
+              <sc-if value="{{ it.hasCount }}" hint-placeholder-val="{{ false }}">
+                <span style="margin-left:auto;font-size:10px;font-weight:700;color:#8C8C94;background:#0D0D10;border:1px solid #1E1E22;padding:0 7px;border-radius:999px;min-width:20px;text-align:center">{{ it.count }}</span>
+              </sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+
+      <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#70707A;padding:12px 10px 5px">Recent</div>
+      <sc-for list="{{ recents }}" as="rc" hint-placeholder-count="3">
+        <div onClick="{{ rc.go }}" style="display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:3px;cursor:pointer" style-hover="background:#161619">
+          <span style="width:24px;height:24px;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:{{ rc.iconBg }};color:{{ rc.iconColor }}"><span class="mi" style="font-size:14px">{{ rc.icon }}</span></span>
+          <span style="overflow:hidden;flex:1">
+            <span style="display:block;font-size:12px;color:#C8C8CC;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ rc.title }}</span>
+            <span style="display:block;font-size:10px;color:#70707A;margin-top:2px">{{ rc.meta }}</span>
+          </span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="padding:11px 14px;border-top:1px solid #1E1E22;display:flex;align-items:center;gap:10px">
+      <span onClick="{{ goSettings }}" style="display:flex;align-items:center;gap:8px;font-size:12px;color:#8C8C94;cursor:pointer;font-weight:500" style-hover="color:#F4F4F6"><span class="mi" style="font-size:17px">settings</span>Settings</span>
+      <span style="margin-left:auto;font-size:10px;color:#44444A;letter-spacing:.3px">v1.0</span>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main style="flex:1;display:flex;flex-direction:column;min-width:0;background:#000000;position:relative">
+
+    <!-- ---------- HOME ---------- -->
+    <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1;display:flex;flex-direction:column;min-height:0">
+        <div style="padding:22px 32px 6px">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:{{ accent }}">Mavim · Risk Intelligence</div>
+          <h1 style="font-size:22px;font-weight:800;color:#F4F4F6;margin:6px 0 0;letter-spacing:-.5px">Risk posture overview</h1>
+        </div>
+        <div class="scroll" style="flex:1;overflow-y:auto;padding:12px 32px 24px">
+          <!-- POSTURE HERO -->
+          <div style="display:flex;border:1px solid #1E1E22;border-radius:8px;background:#0D0D10;overflow:hidden;margin:16px 0 24px">
+            <div style="flex:0 0 304px;padding:22px 26px;border-right:1px solid #18181B">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#70707A">Portfolio risk index</div>
+              <div style="display:flex;align-items:baseline;gap:9px;margin-top:12px">
+                <span style="font-size:54px;font-weight:800;color:{{ posture.color }};letter-spacing:-2.5px;line-height:.9;font-variant-numeric:tabular-nums">{{ posture.index }}</span>
+                <span style="font-size:14px;color:#70707A;font-weight:600">/100</span>
+                <span style="margin-left:2px;font-size:10.5px;font-weight:700;color:{{ posture.color }};background:{{ posture.soft }};border:1px solid {{ posture.border }};padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px">{{ posture.label }}</span>
+              </div>
+              <div style="margin-top:18px;position:relative;height:8px;border-radius:999px;background:#18181B;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:{{ posture.pct }};background:{{ posture.color }};border-radius:999px"></div></div>
+              <div style="display:flex;justify-content:space-between;margin-top:7px;font-size:8.5px;color:#56565E;font-weight:700;letter-spacing:.4px"><span>LOW</span><span>ELEVATED</span><span>HIGH</span><span>CRITICAL</span></div>
+            </div>
+            <div style="flex:1;display:flex;align-items:stretch">
+              <sc-for list="{{ postureStats }}" as="st" hint-placeholder-count="3">
+                <div style="flex:1;padding:22px 22px;border-right:1px solid #18181B;display:flex;flex-direction:column;justify-content:center">
+                  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#70707A">{{ st.k }}</div>
+                  <div style="font-size:27px;font-weight:800;color:{{ st.color }};letter-spacing:-.8px;margin-top:9px;font-variant-numeric:tabular-nums">{{ st.v }}</div>
+                  <div style="font-size:10.5px;color:#70707A;margin-top:4px">{{ st.sub }}</div>
+                </div>
+              </sc-for>
+              <div style="flex:0 0 238px;padding:22px 24px;display:flex;flex-direction:column;justify-content:center">
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#70707A;margin-bottom:13px">Severity mix</div>
+                <div style="display:flex;height:10px;border-radius:3px;overflow:hidden;gap:2px;background:#18181B">
+                  <sc-for list="{{ sevDist }}" as="sd" hint-placeholder-count="4"><div style="width:{{ sd.pct }};background:{{ sd.color }}"></div></sc-for>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:9px 16px;margin-top:13px">
+                  <sc-for list="{{ sevDist }}" as="sd" hint-placeholder-count="4"><div style="display:flex;align-items:center;gap:6px;font-size:10.5px;color:#8C8C94"><span style="width:8px;height:8px;border-radius:2px;background:{{ sd.color }}"></span>{{ sd.label }} <b style="color:#F4F4F6;font-variant-numeric:tabular-nums">{{ sd.count }}</b></div></sc-for>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- REPORT LIST -->
+          <div style="display:flex;align-items:center;gap:10px;margin:0 0 12px">
+            <span style="font-size:13px;font-weight:700;color:#F4F4F6;letter-spacing:-.1px">Risk reports</span>
+            <span style="font-size:10px;font-weight:700;color:#8C8C94;background:#161619;border:1px solid #1E1E22;padding:2px 8px;border-radius:999px;font-variant-numeric:tabular-nums">{{ reportCount }}</span>
+            <div style="margin-left:auto;display:flex;gap:5px">
+              <sc-for list="{{ filters }}" as="f" hint-placeholder-count="5">
+                <div onClick="{{ f.go }}" style="font-size:11px;font-weight:600;cursor:pointer;padding:5px 12px;border-radius:999px;border:1px solid {{ f.border }};background:{{ f.bg }};color:{{ f.color }}">{{ f.label }}</div>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;padding:0 16px 9px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#56565E">
+            <span style="width:9px;flex-shrink:0"></span>
+            <span style="flex:1">Report</span>
+            <span style="width:206px">Risk index</span>
+            <span style="width:118px;text-align:right">Key signal</span>
+            <span style="width:86px;text-align:right">Exposure</span>
+            <span style="width:70px;text-align:right">Updated</span>
+            <span style="width:18px"></span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ cards }}" as="c" hint-placeholder-count="4">
+              <div onClick="{{ c.go }}" style="display:flex;align-items:center;gap:16px;padding:14px 16px;border:1px solid #1E1E22;border-radius:7px;background:#0D0D10;cursor:pointer;animation:fadeUp .4s ease both" style-hover="border-color:{{ accent }}66;box-shadow:0 2px 12px rgba(15,23,42,.06)">
+                <span style="width:9px;height:9px;border-radius:50%;background:{{ c.catColor }};flex-shrink:0"></span>
+                <div style="flex:1;min-width:0">
+                  <div style="font-size:13.5px;font-weight:700;color:#F4F4F6;letter-spacing:-.1px">{{ c.title }}</div>
+                  <div style="font-size:10.5px;margin-top:2px;display:flex;align-items:center;gap:7px"><span style="font-size:9.5px;font-weight:700;color:{{ c.catColor }};text-transform:uppercase;letter-spacing:.4px">{{ c.catLabel }}</span><span style="color:#2A2A2E">·</span><span style="font-family:'Cascadia Code',Consolas,monospace;font-size:10px;color:#70707A">{{ c.source }}</span></div>
+                </div>
+                <div style="width:206px">
+                  <div style="display:flex;align-items:baseline;gap:5px;margin-bottom:6px"><span style="font-size:17px;font-weight:800;color:{{ c.scoreColor }};font-variant-numeric:tabular-nums;letter-spacing:-.5px">{{ c.score }}</span><span style="font-size:10px;color:#70707A">/100</span><span style="margin-left:auto;font-size:9px;font-weight:700;color:{{ c.scoreColor }};text-transform:uppercase;letter-spacing:.4px">{{ c.scoreLabel }}</span></div>
+                  <div style="position:relative;height:5px;border-radius:999px;background:#18181B;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:{{ c.meterPct }};background:{{ c.scoreColor }};border-radius:999px"></div></div>
+                </div>
+                <div style="width:118px;text-align:right"><div style="font-size:14px;font-weight:800;color:#F4F4F6;font-variant-numeric:tabular-nums">{{ c.signalV }}</div><div style="font-size:8.5px;color:#70707A;text-transform:uppercase;letter-spacing:.3px;margin-top:1px">{{ c.signalK }}</div></div>
+                <span style="width:86px;text-align:right;font-size:13px;font-weight:700;color:#F4F4F6;font-variant-numeric:tabular-nums">{{ c.exposure }}</span>
+                <span style="width:70px;text-align:right;font-size:11px;color:#70707A">{{ c.updated }}</span>
+                <span class="mi" style="width:18px;font-size:18px;color:{{ accent }};text-align:right">chevron_right</span>
+              </div>
+            </sc-for>
+            <div onClick="{{ newChat }}" style="display:flex;align-items:center;gap:10px;padding:13px 16px;border:1px dashed #44444A;border-radius:7px;cursor:pointer;color:#70707A" style-hover="border-color:{{ accent }};color:{{ accent }}">
+              <span class="mi" style="font-size:19px">add</span><span style="font-size:12.5px;font-weight:600">New risk analysis — chat with the agent, then save it as a report</span>
+            </div>
+          </div>
+        </div>
+        <div style="padding:12px 32px 18px;border-top:1px solid #1E1E22;background:#0A0A0C">
+          <div style="max-width:820px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#0D0D10;border:1px solid #2A2A2E;border-radius:4px;padding:6px 6px 6px 8px">
+            <div style="position:relative">
+              <button onClick="{{ togglePlus }}" style="width:34px;height:34px;border:1px solid #1E1E22;border-radius:3px;background:#0D0D10;color:#8C8C94;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:#161619"><span class="mi" style="font-size:20px">add</span></button>
+              <sc-if value="{{ plusOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;bottom:calc(100% + 8px);left:0;background:#0D0D10;border:1px solid #2A2A2E;border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:5px;min-width:236px;z-index:60">
+                  <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#70707A;padding:7px 9px 4px">Add a data source</div>
+                  <sc-for list="{{ dataSources }}" as="ds" hint-placeholder-count="4">
+                    <div onClick="{{ ds.go }}" style="display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:3px;cursor:pointer;font-size:12px;color:#C8C8CC" style-hover="background:#161619">
+                      <span style="width:24px;height:24px;border-radius:3px;display:flex;align-items:center;justify-content:center;background:{{ ds.bg }};color:{{ ds.color }}"><span class="mi" style="font-size:15px">{{ ds.icon }}</span></span>{{ ds.name }}
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <input value="{{ input }}" onInput="{{ onInput }}" onKeyDown="{{ onKey }}" placeholder="{{ dockPlaceholder }}" style="flex:1;border:none;outline:none;font-size:14px;color:#F4F4F6;padding:6px 4px;background:transparent"/>
+            <div style="position:relative">
+              <button onClick="{{ toggleModel }}" style="display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #1E1E22;border-radius:3px;background:#0D0D10;color:#C8C8CC;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap" style-hover="background:#161619"><span style="width:7px;height:7px;border-radius:50%;background:#3FB950"></span>{{ model }}<span class="mi" style="font-size:16px;color:#70707A">expand_more</span></button>
+              <sc-if value="{{ modelOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;bottom:calc(100% + 8px);right:0;background:#0D0D10;border:1px solid #2A2A2E;border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:5px;min-width:230px;z-index:60">
+                  <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#70707A;padding:7px 9px 4px">Model · Azure AI Foundry</div>
+                  <sc-for list="{{ models }}" as="m" hint-placeholder-count="3">
+                    <div onClick="{{ m.go }}" style="display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:3px;cursor:pointer;font-size:12px;color:#C8C8CC;background:{{ m.bg }}" style-hover="background:#161619"><span style="width:8px;height:8px;border-radius:50%;background:{{ m.dot }}"></span>{{ m.name }}<span style="margin-left:auto;font-size:9.5px;font-weight:700;color:{{ accent }};background:{{ accentSoft }};padding:1px 7px;border-radius:999px">{{ m.badge }}</span></div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <button onClick="{{ send }}" style="width:36px;height:36px;border:1px solid {{ accentBorder }};border-radius:3px;background:{{ accentSoft }};color:{{ accent }};cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:{{ accent }}22"><span class="mi" style="font-size:19px">arrow_upward</span></button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ---------- CHAT ---------- -->
+    <sc-if value="{{ isChat }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;min-height:0">
+        <div style="display:flex;align-items:center;gap:12px;padding:13px 32px;border-bottom:1px solid #1E1E22">
+          <button onClick="{{ goHome }}" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#C8C8CC;padding:7px 12px;border-radius:3px;border:1px solid #1E1E22;background:#0D0D10;cursor:pointer" style-hover="background:#161619"><span class="mi" style="font-size:17px">arrow_back</span>Library</button>
+          <div><div style="font-size:13.5px;font-weight:700;color:#F4F4F6">{{ chatTitle }}</div><div style="font-size:10.5px;color:#70707A">Agent session · {{ model }}</div></div>
+        </div>
+        <div ref="{{ chatScrollRef }}" class="scroll" style="flex:1;overflow-y:auto;padding:24px 32px">
+          <div style="max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px">
+            <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="2">
+              <sc-if value="{{ m.isUser }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:12px;justify-content:flex-end;animation:fadeUp .35s ease both">
+                  <div style="max-width:78%;padding:11px 15px;border-radius:4px;background:{{ accentSoft }};border:1px solid {{ accentBorder }};font-size:13px;line-height:1.6;color:#E8E8EA"><sc-for list="{{ m.parts }}" as="p" hint-placeholder-count="1"><sc-if value="{{ p.b }}" hint-placeholder-val="{{ false }}"><b>{{ p.t }}</b></sc-if><sc-if value="{{ p.n }}" hint-placeholder-val="{{ true }}">{{ p.t }}</sc-if></sc-for></div>
+                  <div style="width:30px;height:30px;border-radius:50%;background:#1E1E22;color:#8C8C94;display:flex;align-items:center;justify-content:center;flex-shrink:0"><span class="mi" style="font-size:17px">person</span></div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ m.isAgent }}" hint-placeholder-val="{{ true }}">
+                <div style="display:flex;gap:12px;animation:fadeUp .35s ease both">
+                  <div style="width:30px;height:30px;border-radius:50%;background:{{ accent }};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">M</div>
+                  <div style="max-width:80%;padding:11px 15px;border-radius:4px;background:#0A0A0C;border:1px solid #1E1E22;font-size:13px;line-height:1.65;color:#C8C8CC"><sc-for list="{{ m.parts }}" as="p" hint-placeholder-count="1"><sc-if value="{{ p.b }}" hint-placeholder-val="{{ false }}"><b style="color:#F4F4F6">{{ p.t }}</b></sc-if><sc-if value="{{ p.n }}" hint-placeholder-val="{{ true }}">{{ p.t }}</sc-if></sc-for></div>
+                </div>
+              </sc-if>
+            </sc-for>
+            <sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;gap:6px;align-items:center;padding-left:42px">
+                <span style="width:6px;height:6px;border-radius:50%;background:{{ accent }};animation:typingDot 1.4s infinite"></span>
+                <span style="width:6px;height:6px;border-radius:50%;background:{{ accent }};animation:typingDot 1.4s .2s infinite"></span>
+                <span style="width:6px;height:6px;border-radius:50%;background:{{ accent }};animation:typingDot 1.4s .4s infinite"></span>
+              </div>
+            </sc-if>
+            <sc-if value="{{ canSave }}" hint-placeholder-val="{{ false }}">
+              <div style="padding-left:42px;animation:fadeUp .35s ease both">
+                <button onClick="{{ saveReport }}" style="display:flex;align-items:center;gap:8px;padding:9px 15px;border-radius:3px;background:{{ saveBg }};border:1px solid {{ saveBorder }};color:{{ saveColor }};font-size:12.5px;font-weight:700;cursor:pointer">
+                  <span class="mi" style="font-size:17px">{{ saveIcon }}</span>{{ saveLabel }}</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+        <div style="padding:12px 32px 18px;border-top:1px solid #1E1E22;background:#0A0A0C">
+          <div style="max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;background:#0D0D10;border:1px solid #2A2A2E;border-radius:4px;padding:6px 6px 6px 8px">
+            <div style="position:relative">
+              <button onClick="{{ togglePlus }}" style="width:34px;height:34px;border:1px solid #1E1E22;border-radius:3px;background:#0D0D10;color:#8C8C94;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:#161619"><span class="mi" style="font-size:20px">add</span></button>
+              <sc-if value="{{ plusOpen }}" hint-placeholder-val="{{ false }}">
+                <div style="position:absolute;bottom:calc(100% + 8px);left:0;background:#0D0D10;border:1px solid #2A2A2E;border-radius:4px;box-shadow:0 12px 32px rgba(0,0,0,.14);padding:5px;min-width:236px;z-index:60">
+                  <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#70707A;padding:7px 9px 4px">Add a data source</div>
+                  <sc-for list="{{ dataSources }}" as="ds" hint-placeholder-count="4">
+                    <div onClick="{{ ds.go }}" style="display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:3px;cursor:pointer;font-size:12px;color:#C8C8CC" style-hover="background:#161619">
+                      <span style="width:24px;height:24px;border-radius:3px;display:flex;align-items:center;justify-content:center;background:{{ ds.bg }};color:{{ ds.color }}"><span class="mi" style="font-size:15px">{{ ds.icon }}</span></span>{{ ds.name }}
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </div>
+            <input value="{{ input }}" onInput="{{ onInput }}" onKeyDown="{{ onKey }}" placeholder="Reply to the agent…" style="flex:1;border:none;outline:none;font-size:14px;color:#F4F4F6;padding:6px 4px;background:transparent"/>
+            <button onClick="{{ send }}" style="width:36px;height:36px;border:1px solid {{ accentBorder }};border-radius:3px;background:{{ accentSoft }};color:{{ accent }};cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:{{ accent }}22"><span class="mi" style="font-size:19px">arrow_upward</span></button>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ---------- REPORT ---------- -->
+    <sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;min-height:0">
+        <div style="display:flex;align-items:center;gap:13px;padding:13px 28px;border-bottom:1px solid #1E1E22">
+          <button onClick="{{ goHome }}" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#C8C8CC;padding:7px 12px;border-radius:3px;border:1px solid #1E1E22;background:#0D0D10;cursor:pointer" style-hover="background:#161619"><span class="mi" style="font-size:17px">arrow_back</span>Library</button>
+          <div style="width:36px;height:36px;border-radius:4px;display:flex;align-items:center;justify-content:center;background:{{ rep.catSoft }};color:{{ rep.catColor }}"><span class="mi" style="font-size:20px">{{ rep.icon }}</span></div>
+          <div><div style="font-size:16px;font-weight:700;color:#F4F4F6;letter-spacing:-.2px">{{ rep.title }}</div><div style="font-size:11px;color:#70707A;display:flex;align-items:center;gap:6px;margin-top:1px"><span class="mi" style="font-size:13px">database</span>{{ rep.source }} · updated {{ rep.updated }}</div></div>
+          <div style="margin-left:auto;display:flex;gap:7px">
+            <sc-for list="{{ exportBtns }}" as="e" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid {{ e.border }};border-radius:3px;background:{{ e.bg }};color:{{ e.color }};font-size:11.5px;font-weight:600;cursor:pointer" style-hover="background:#161619"><span class="mi" style="font-size:15px">{{ e.icon }}</span>{{ e.label }}</div>
+            </sc-for>
+          </div>
+        </div>
+        <div style="display:flex;gap:2px;padding:8px 28px 0;border-bottom:1px solid #1E1E22">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="5">
+            <div onClick="{{ t.go }}" style="display:flex;align-items:center;gap:7px;padding:9px 14px 11px;font-size:12.5px;font-weight:600;color:{{ t.color }};border-bottom:2px solid {{ t.under }};cursor:pointer"><span class="mi" style="font-size:16px;color:{{ t.iconColor }}">{{ t.icon }}</span>{{ t.label }}</div>
+          </sc-for>
+        </div>
+        <div class="scroll" style="flex:1;overflow:auto;padding:22px 28px 44px">
+          <div style="max-width:1060px;margin:0 auto">
+
+            <!-- OVERVIEW -->
+            <sc-if value="{{ tabOverview }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;border:1px solid #1E1E22;border-radius:8px;background:#0D0D10;overflow:hidden;margin-bottom:14px">
+                <div style="flex:0 0 280px;padding:20px 24px;border-right:1px solid #18181B">
+                  <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:#70707A">Composite risk index</div>
+                  <div style="display:flex;align-items:baseline;gap:8px;margin-top:11px">
+                    <span style="font-size:48px;font-weight:800;color:{{ rep.heroColor }};letter-spacing:-2px;line-height:.9;font-variant-numeric:tabular-nums">{{ rep.heroScore }}</span>
+                    <span style="font-size:13px;color:#70707A;font-weight:600">/100</span>
+                    <span style="margin-left:2px;font-size:10px;font-weight:700;color:{{ rep.heroColor }};background:{{ rep.heroSoft }};border:1px solid {{ rep.heroBorder }};padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px">{{ rep.heroLabel }}</span>
+                  </div>
+                  <div style="margin-top:16px;position:relative;height:7px;border-radius:999px;background:#18181B;overflow:hidden"><div style="position:absolute;left:0;top:0;bottom:0;width:{{ rep.heroPct }};background:{{ rep.heroColor }};border-radius:999px"></div></div>
+                  <div style="font-size:10.5px;color:#70707A;margin-top:9px;display:flex;align-items:center;gap:6px"><span style="width:7px;height:7px;border-radius:2px;background:{{ rep.catColor }}"></span>{{ rep.catLabel }} risk · <span style="font-family:'Cascadia Code',Consolas,monospace;font-size:10px">{{ rep.source }}</span></div>
+                </div>
+                <div style="flex:1;display:flex;align-items:stretch">
+                  <sc-for list="{{ rep.stats }}" as="st" hint-placeholder-count="3">
+                    <div style="flex:1;padding:20px 22px;border-right:1px solid #18181B;display:flex;flex-direction:column;justify-content:center">
+                      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:#70707A">{{ st.key }}</div>
+                      <div style="font-size:26px;font-weight:800;color:{{ st.color }};letter-spacing:-.7px;margin-top:9px;font-variant-numeric:tabular-nums">{{ st.val }}</div>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="background:#0D0D10;border:1px solid #1E1E22;border-radius:8px;padding:22px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#70707A;margin-bottom:13px;display:flex;align-items:center;gap:8px"><span class="mi" style="font-size:15px;color:{{ accent }}">auto_awesome</span>Agent risk summary</div>
+                <div style="font-size:14px;line-height:1.8;color:#C8C8CC"><sc-for list="{{ rep.summaryParts }}" as="p" hint-placeholder-count="3"><sc-if value="{{ p.b }}" hint-placeholder-val="{{ false }}"><b style="color:#F4F4F6">{{ p.t }}</b></sc-if><sc-if value="{{ p.n }}" hint-placeholder-val="{{ true }}">{{ p.t }}</sc-if></sc-for></div>
+              </div>
+            </sc-if>
+
+            <!-- RISK MAP -->
+            <sc-if value="{{ tabRiskmap }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#0D0D10;border:1px solid #1E1E22;border-radius:4px;padding:20px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#70707A;margin-bottom:14px;display:flex;align-items:center;gap:8px">Risk-scored process map<span style="margin-left:auto;font-weight:500;text-transform:none;letter-spacing:0;color:#8C8C94;font-size:11px">12,340 cases · border = severity</span></div>
+                <div class="scroll" style="overflow:auto">
+                  <div style="position:relative;width:980px;height:330px;margin:0 auto">
+                    <svg width="980" height="330" style="position:absolute;inset:0;pointer-events:none">
+                      <defs>
+                        <marker id="rk-ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#94A3B8"></path></marker>
+                        <marker id="rk-re" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#E0992E"></path></marker>
+                      </defs>
+                      <sc-for list="{{ mapEdges }}" as="e" hint-placeholder-count="9">
+                        <sc-if value="{{ e.normal }}" hint-placeholder-val="{{ true }}"><line x1="{{ e.x1 }}" y1="{{ e.y1 }}" x2="{{ e.x2 }}" y2="{{ e.y2 }}" stroke="#CBD5E1" stroke-width="{{ e.w }}" marker-end="url(#rk-ar)"></line></sc-if>
+                        <sc-if value="{{ e.rework }}" hint-placeholder-val="{{ false }}"><path d="{{ e.d }}" fill="none" stroke="#E0992E" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#rk-re)"></path></sc-if>
+                      </sc-for>
+                    </svg>
+                    <sc-for list="{{ mapNodes }}" as="n" hint-placeholder-count="9">
+                      <div style="position:absolute;left:{{ n.x }}px;top:{{ n.y }}px;transform:translate(-50%,-50%);z-index:2;background:{{ n.bg }};border:2px solid {{ n.border }};border-radius:{{ n.radius }};padding:{{ n.pad }};text-align:center;min-width:{{ n.minw }};box-shadow:0 1px 3px rgba(0,0,0,.06)">
+                        <div style="font-size:11.5px;font-weight:700;color:{{ n.text }};white-space:nowrap">{{ n.name }}</div>
+                        <sc-if value="{{ n.hasCases }}" hint-placeholder-val="{{ true }}"><div style="font-size:9.5px;color:{{ n.subText }};margin-top:2px">{{ n.cases }}</div></sc-if>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+                <div style="display:flex;gap:18px;margin-top:14px;font-size:11px;color:#8C8C94;flex-wrap:wrap">
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#E5484D"></span>Critical</span>
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#E0992E"></span>High</span>
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#E0992E"></span>Medium</span>
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:#3FB950"></span>Low</span>
+                  <span style="display:flex;align-items:center;gap:6px"><span style="width:18px;height:2px;background:#E0992E"></span>Rework loop · 892 cases</span>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- RISK MATRIX -->
+            <sc-if value="{{ tabMatrix }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#0D0D10;border:1px solid #1E1E22;border-radius:4px;padding:20px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#70707A;margin-bottom:16px;display:flex;align-items:center;gap:8px">Risk matrix · likelihood × impact<span style="margin-left:auto;font-weight:500;text-transform:none;letter-spacing:0;color:#8C8C94;font-size:11px">{{ registerCount }} risks plotted</span></div>
+                <div style="display:flex;gap:12px">
+                  <div style="display:flex;align-items:center;padding-bottom:36px"><span style="writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#70707A">Impact</span></div>
+                  <div style="flex:1">
+                    <div style="display:flex;flex-direction:column;gap:5px">
+                      <sc-for list="{{ matrixRows }}" as="row" hint-placeholder-count="5">
+                        <div style="display:flex;gap:5px;align-items:center">
+                          <div style="width:84px;text-align:right;font-size:10.5px;color:#8C8C94;padding-right:2px">{{ row.label }}</div>
+                          <sc-for list="{{ row.cells }}" as="cell" hint-placeholder-count="5">
+                            <div style="flex:1;height:48px;border-radius:3px;display:flex;align-items:center;justify-content:center;border:1px solid {{ cell.border }};background:{{ cell.bg }}">
+                              <sc-if value="{{ cell.has }}" hint-placeholder-val="{{ false }}"><span style="min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:{{ cell.color }};color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center">{{ cell.count }}</span></sc-if>
+                            </div>
+                          </sc-for>
+                        </div>
+                      </sc-for>
+                      <div style="display:flex;gap:5px;margin-top:3px">
+                        <div style="width:84px"></div>
+                        <sc-for list="{{ colHeads }}" as="ch" hint-placeholder-count="5"><div style="flex:1;text-align:center;font-size:10px;color:#70707A">{{ ch }}</div></sc-for>
+                      </div>
+                      <div style="text-align:center;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#70707A;margin-top:4px;padding-left:84px">Likelihood</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <!-- RISK REGISTER -->
+            <sc-if value="{{ tabRegister }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#0D0D10;border:1px solid #1E1E22;border-radius:4px;padding:20px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#70707A;margin-bottom:6px;display:flex;align-items:center;gap:8px">Risk register<span style="margin-left:auto;font-weight:500;text-transform:none;letter-spacing:0;color:#8C8C94;font-size:11px">{{ registerCount }} risks · {{ totalExposure }} total exposure</span></div>
+                <div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #1E1E22;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#70707A">
+                  <span style="width:8px;flex-shrink:0"></span>
+                  <span style="flex:1">Risk</span>
+                  <span style="width:54px;text-align:center">L×I</span>
+                  <span style="width:42px;text-align:center">Score</span>
+                  <span style="width:74px;text-align:right">Exposure</span>
+                  <span style="width:96px;text-align:center">Status</span>
+                </div>
+                <sc-for list="{{ register }}" as="r" hint-placeholder-count="7">
+                  <div style="display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #18181B">
+                    <span style="width:8px;height:8px;border-radius:50%;background:{{ r.color }};flex-shrink:0"></span>
+                    <div style="flex:1;min-width:0"><div style="font-size:12.5px;font-weight:600;color:#F4F4F6">{{ r.name }}</div><div style="font-size:10px;color:#70707A;margin-top:1px">{{ r.catLabel }} · {{ r.sevLabel }} · Owner {{ r.owner }}</div></div>
+                    <span style="width:54px;text-align:center;font-size:11.5px;color:#8C8C94;font-variant-numeric:tabular-nums">{{ r.l }}×{{ r.i }}</span>
+                    <span style="width:42px;display:flex;justify-content:center"><span style="min-width:26px;text-align:center;font-size:11px;font-weight:800;color:#fff;background:{{ r.color }};border-radius:3px;padding:2px 0">{{ r.score }}</span></span>
+                    <span style="width:74px;text-align:right;font-size:12.5px;font-weight:700;color:#F4F4F6">{{ r.exposure }}</span>
+                    <span style="width:96px;display:flex;justify-content:center"><span style="font-size:10.5px;font-weight:600;color:{{ r.statusColor }};background:{{ r.statusBg }};border:1px solid {{ r.statusBorder }};padding:2px 9px;border-radius:3px">{{ r.status }}</span></span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <!-- CONTROLS -->
+            <sc-if value="{{ tabControls }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#0D0D10;border:1px solid #1E1E22;border-radius:10px;padding:24px 26px">
+                <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#70707A;margin-bottom:20px;display:flex;align-items:center;gap:8px">Control effectiveness<span style="margin-left:auto;font-weight:500;text-transform:none;letter-spacing:0;color:#8C8C94;font-size:11px">5 key controls</span></div>
+                <div style="display:flex;flex-direction:column;gap:18px">
+                  <sc-for list="{{ controls }}" as="c" hint-placeholder-count="5">
+                    <div style="display:grid;grid-template-columns:210px 1fr 44px 96px;align-items:center;gap:18px">
+                      <span style="font-size:12.5px;color:#C8C8CC;text-align:right">{{ c.name }}</span>
+                      <span style="height:8px;background:#17171A;border-radius:999px;overflow:hidden;position:relative;display:block">
+                        <span style="position:absolute;left:0;top:0;bottom:0;width:{{ c.effPct }};background:{{ c.color }};border-radius:999px;display:block"></span>
+                      </span>
+                      <span style="font-size:12.5px;font-weight:700;color:{{ c.color }};text-align:right;font-variant-numeric:tabular-nums">{{ c.effPct }}</span>
+                      <span style="justify-self:end;font-size:10px;font-weight:700;color:{{ c.color }};background:{{ c.soft }};border:1px solid {{ c.border }};border-radius:999px;padding:3px 12px;text-transform:uppercase;letter-spacing:.4px">{{ c.tag }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="margin-top:20px;padding-top:16px;border-top:1px solid #1E1E22;font-size:12.5px;color:#8C8C94;line-height:1.65">Weakest control: <b style="color:#E5484D">Segregation of Duties · 64%</b> — the primary driver of the critical SoD exposure at Invoice Approval. Lifting it above 85% would downgrade that risk from Critical to Medium.</div>
+              </div>
+            </sc-if>
+
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- ---------- SIMPLE (connectors / datasets / etc) ---------- -->
+    <sc-if value="{{ isSimple }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;min-height:0">
+        <div style="display:flex;align-items:center;gap:12px;padding:13px 32px;border-bottom:1px solid #1E1E22">
+          <button onClick="{{ goHome }}" style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#C8C8CC;padding:7px 12px;border-radius:3px;border:1px solid #1E1E22;background:#0D0D10;cursor:pointer" style-hover="background:#161619"><span class="mi" style="font-size:17px">arrow_back</span>Library</button>
+          <div style="font-size:15px;font-weight:700;color:#F4F4F6">{{ simpleTitle }}</div>
+        </div>
+        <div class="scroll" style="flex:1;overflow:auto;padding:24px 32px">
+          <sc-if value="{{ simpleIsGrid }}" hint-placeholder-val="{{ true }}">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px;max-width:800px">
+              <sc-for list="{{ simpleItems }}" as="s" hint-placeholder-count="6">
+                <div style="background:#0D0D10;border:1px solid #1E1E22;border-radius:4px;padding:15px;display:flex;align-items:center;gap:12px">
+                  <div style="width:38px;height:38px;border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:{{ s.bg }};color:{{ s.color }}"><span class="mi" style="font-size:20px">{{ s.icon }}</span></div>
+                  <div style="min-width:0"><div style="font-size:12.5px;font-weight:600;color:#F4F4F6">{{ s.name }}</div><div style="font-size:10.5px;margin-top:2px;display:flex;align-items:center;gap:5px;color:#70707A"><span style="width:7px;height:7px;border-radius:50%;background:{{ s.dot }}"></span>{{ s.status }}</div></div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ simpleIsEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:80px 20px;color:#70707A;text-align:center">
+              <span class="mi" style="font-size:34px;opacity:.5">{{ simpleIcon }}</span>
+              <div style="font-size:14px;font-weight:600;color:#8C8C94">{{ simpleEmptyTitle }}</div>
+              <div style="font-size:12px;max-width:340px;line-height:1.55">{{ simpleEmptyBody }}</div>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-if>
+
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:&quot;100%&quot;},&quot;accentColor&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Mavim Blue&quot;,&quot;Azure Blue&quot;],&quot;default&quot;:&quot;Mavim Blue&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+class Component extends DCLogic {
+  state = {
+    view: 'home',
+    report: 'p2p-compliance',
+    tab: 'overview',
+    filter: 'all',
+    model: 'GPT-4o mini',
+    input: '',
+    msgs: [],
+    typing: false,
+    canSave: false,
+    chatTitle: 'New Risk Analysis',
+    chatType: 'compliance',
+    plusOpen: false,
+    modelOpen: false,
+    simpleRoute: 'datasets',
+    reports: null,
+  };
+
+  constructor(props){
+    super(props);
+    this.state.reports = this.seedReports();
+  }
+
+  componentDidUpdate(){
+    if (this._chatEl) this._chatEl.scrollTop = this._chatEl.scrollHeight;
+  }
+  componentWillUnmount(){ clearTimeout(this._t); }
+
+  /* ---------- per-industry data ---------- */
+  _map(startName,endName,n){
+    const C={pr:[180,165],apr:[350,85],po:[350,245],gr:[525,165],ir:[695,165],ia:[850,165],pay:[925,85]};
+    const nodes=[{id:'start',name:startName,x:60,y:165,kind:'edge'}];
+    ['pr','apr','po','gr','ir','ia','pay'].forEach(k=>{const d=n[k];nodes.push({id:k,name:d[0],x:C[k][0],y:C[k][1],risk:d[1],cases:d[2]});});
+    nodes.push({id:'end',name:endName,x:925,y:245,kind:'edge'});
+    const edges=[['start','pr',12340],['pr','apr',9980],['pr','po',2360],['apr','po',9980],['po','gr',11210],['gr','ir',10040],['ir','ia',12100],['ia','ir',892,'rework'],['ia','pay',11208],['pay','end',11208]];
+    return {nodes,edges};
+  }
+  industries(){
+    return {
+      shared:{ label:'Shared Services', icon:'apartment',
+        reports:[
+          { id:'p2p-compliance', title:'P2P Compliance Risk Assessment', category:'compliance', source:'SAP · P2P_Event_Log', updated:'10m ago', score:72, defaultTab:'register',
+            summary:'The Purchase-to-Pay flow carries a <b>High</b> composite risk index of <b>72/100</b>. The dominant exposure is a <b>Segregation-of-Duties</b> breach at Invoice Approval — the same role raises and approves 892 invoices. Enforcing SoD plus the three-way match would cut critical exposure by an estimated <b>€640K</b>.',
+            kpis:[['tag','12,340','Cases','#C8C8CC'],['shield','72','Risk index · High','#E0992E'],['gpp_bad','3','Critical risks','#E5484D'],['euro_symbol','€1.2M','Exposure','#E0992E']],
+            miniKpis:[['3','Critical'],['€1.2M','Exposure'],['74%','Controls']] },
+          { id:'o2c-operational', title:'O2C Operational Risk Analysis', category:'operational', source:'Azure SQL · O2C_Data_Lake', updated:'1h ago', score:64, defaultTab:'matrix',
+            summary:'Operational risk concentrates at <b>Invoice Approval</b>, where a 4.2-day wait breaches SLA on <b>892 cases</b> and cascades into late-payment penalties. Auto-approving low-value invoices would clear <b>62%</b> of the breach volume.',
+            kpis:[['tag','8,902','Cases','#C8C8CC'],['speed','64','Risk index · High','#E0992E'],['hourglass_top','892','SLA breaches','#E5484D'],['euro_symbol','€640K','Exposure','#E0992E']],
+            miniKpis:[['892','Breaches'],['€640K','Exposure'],['4.2d','Max wait']] },
+          { id:'vendor-fraud', title:'Vendor Payment Fraud Risk', category:'financial', source:'SAP + Bank_Feed', updated:'3h ago', score:58, defaultTab:'register',
+            summary:'Payment controls show <b>5 active fraud signals</b>. <b>142 invoices</b> match duplicate-payment patterns and €140K of spend bypassed contract controls. Duplicate-detection coverage is only <b>71%</b> — the largest open gap.',
+            kpis:[['tag','11,208','Payments','#C8C8CC'],['warning','5','Fraud signals','#E5484D'],['content_copy','142','Duplicate suspects','#E0992E'],['euro_symbol','€480K','Exposure','#E0992E']],
+            miniKpis:[['142','Duplicates'],['€480K','Exposure'],['71%','Detection']] },
+          { id:'proc-review', title:'Procurement Process Risk Review', category:'process', source:'Salesforce + SAP', updated:'2d ago', score:46, defaultTab:'riskmap',
+            summary:'Process risk stems from a <b>rework loop</b> between Invoice Receipt and Approval driving <b>18% of cycle time</b> across <b>9 variants</b>. Collapsing three rework variants into the standard flow removes the bulk of process risk.',
+            kpis:[['tag','6,540','Cases','#C8C8CC'],['network_node','9','Risk variants','#8C8C94'],['loop','18%','Rework risk','#E0992E'],['euro_symbol','€210K','Exposure','#E0992E']],
+            miniKpis:[['9','Variants'],['€210K','Exposure'],['18%','Rework']] },
+        ],
+        register:[
+          { name:'Segregation of Duties breach · Invoice Approval', cat:'compliance', l:4, i:5, exposure:'€420K', owner:'K. Novak', status:'Open' },
+          { name:'Goods Receipt control skipped', cat:'operational', l:5, i:4, exposure:'€310K', owner:'M. Chen', status:'Open' },
+          { name:'Duplicate payment exposure', cat:'financial', l:3, i:5, exposure:'€180K', owner:'R. Adler', status:'Mitigating' },
+          { name:'Invoice approval SLA breach', cat:'operational', l:5, i:3, exposure:'€95K', owner:'J. Park', status:'Open' },
+          { name:'Maverick / off-contract spend', cat:'financial', l:4, i:3, exposure:'€140K', owner:'A. Silva', status:'Mitigating' },
+          { name:'Invoice approved before receipt', cat:'compliance', l:3, i:4, exposure:'€120K', owner:'K. Novak', status:'Monitoring' },
+          { name:'Out-of-order approval routing', cat:'process', l:2, i:3, exposure:'€38K', owner:'M. Chen', status:'Monitoring' },
+        ],
+        controls:[
+          { name:'Three-way match enforcement', eff:78 },
+          { name:'Segregation of Duties rules', eff:64 },
+          { name:'Approval threshold limits', eff:85 },
+          { name:'Duplicate invoice detection', eff:71 },
+          { name:'Vendor master data validation', eff:90 },
+        ],
+        map:this._map('PO Raised','PO Closed',{ pr:['Create PR','low','12,340'], apr:['Approve PR','medium','9,980'], po:['Create PO','low','11,210'], gr:['Goods Receipt','high','318 skipped'], ir:['Invoice Receipt','low','12,100'], ia:['Invoice Approval','critical','SoD · 892'], pay:['Payment','high','dup risk'] }),
+        agent:{
+          compliance:"Risk scan complete. The Purchase-to-Pay flow scores <b>High</b> (72/100). Top finding: a <b>Segregation-of-Duties</b> breach at Invoice Approval across <b>892 cases</b>, plus 318 skipped Goods-Receipt controls. Shall I save this as a compliance risk report?",
+          operational:"Operational risk assessed. <b>Invoice Approval</b> breaches SLA on <b>892 cases</b> (4.2-day wait) — the single biggest operational exposure. I can save the full register with the risk matrix.",
+          financial:"Financial risk analysis done. I flagged <b>5 fraud signals</b> — chiefly <b>142 duplicate-payment</b> suspects and €140K of maverick spend. Want me to save this with the exposure breakdown?",
+          process:"Process risk mapped. A <b>rework loop</b> at Invoice Approval drives <b>18% of cycle time</b> across 9 variants. I can save the variant risk view as a report.",
+        },
+      },
+      mfg:{ label:'Manufacturing', icon:'precision_manufacturing',
+        reports:[
+          { id:'mfg-downtime', title:'Production Line Risk Assessment', category:'operational', source:'MES · Line_OEE_Log', updated:'12m ago', score:70, defaultTab:'register',
+            summary:'Line 4 carries a <b>High</b> risk index of <b>70/100</b>. Unplanned <b>CNC downtime</b> drives 38% of lost output and the final quality gate is escaping <b>12% defects</b> downstream. A risk-based maintenance schedule would recover an estimated <b>€520K</b> in annual output.',
+            kpis:[['precision_manufacturing','18,420','Work orders','#C8C8CC'],['speed','70','Risk index · High','#E0992E'],['build','3','Critical risks','#E5484D'],['euro_symbol','€1.1M','Exposure','#E0992E']],
+            miniKpis:[['3','Critical'],['€1.1M','Exposure'],['82%','OEE']] },
+          { id:'mfg-quality', title:'Quality & Defect Risk', category:'compliance', source:'QMS · SPC_Defects', updated:'2h ago', score:63, defaultTab:'matrix',
+            summary:'A defect escape rate of <b>12%</b> at the final quality gate exposes the plant to recall and warranty risk. <b>Calibration drift</b> on 4 gauges is the leading root cause. Closing the SPC control loop would cut escapes by <b>60%</b>.',
+            kpis:[['precision_manufacturing','18,420','Units','#C8C8CC'],['verified','63','Risk index · High','#E0992E'],['report','12%','Defect escape','#E5484D'],['euro_symbol','€440K','Exposure','#E0992E']],
+            miniKpis:[['12%','Defects'],['€440K','Exposure'],['4','Gauge drift']] },
+          { id:'mfg-maint', title:'Equipment Maintenance Risk', category:'financial', source:'CMMS · Asset_Health', updated:'1d ago', score:55, defaultTab:'riskmap',
+            summary:'Preventive maintenance is <b>overdue on 9 assets</b>; two are single-points-of-failure on Line 4. Deferred maintenance is converting to <b>reactive breakdowns</b> at 3.1× the cost. A risk-based PM schedule removes the bulk of this exposure.',
+            kpis:[['build','2,340','Assets','#C8C8CC'],['engineering','55','Risk index · Elevated','#E0992E'],['warning','9','PM overdue','#E0992E'],['euro_symbol','€280K','Exposure','#E0992E']],
+            miniKpis:[['9','PM overdue'],['€280K','Exposure'],['3.1×','Reactive cost']] },
+        ],
+        register:[
+          { name:'Unplanned CNC downtime · Line 4', cat:'operational', l:5, i:4, exposure:'€310K', owner:'T. Müller', status:'Open' },
+          { name:'Defect escape to customer', cat:'compliance', l:4, i:5, exposure:'€420K', owner:'S. Bauer', status:'Open' },
+          { name:'Preventive maintenance overdue', cat:'financial', l:5, i:3, exposure:'€180K', owner:'D. Klein', status:'Mitigating' },
+          { name:'Raw material shortage · alloy', cat:'operational', l:3, i:4, exposure:'€140K', owner:'P. Roy', status:'Mitigating' },
+          { name:'Safety guarding bypass', cat:'compliance', l:2, i:5, exposure:'€220K', owner:'EHS Team', status:'Monitoring' },
+          { name:'Scrap / rework rate spike', cat:'financial', l:4, i:3, exposure:'€110K', owner:'S. Bauer', status:'Open' },
+          { name:'Gauge calibration drift', cat:'process', l:3, i:3, exposure:'€48K', owner:'QA Lab', status:'Monitoring' },
+        ],
+        controls:[
+          { name:'Preventive maintenance schedule', eff:68 },
+          { name:'SPC quality gates', eff:74 },
+          { name:'Tool & gauge calibration', eff:62 },
+          { name:'Lockout-tagout safety', eff:88 },
+          { name:'Incoming material inspection', eff:80 },
+        ],
+        map:this._map('Job Released','Shipped',{ pr:['Material Prep','low','18,420'], apr:['Machining','medium','14,200'], po:['Tooling Setup','low','12,900'], gr:['Assembly','high','2,310 delays'], ir:['Quality Check','low','17,800'], ia:['Final Inspection','critical','12% defect'], pay:['Packaging','high','scrap risk'] }),
+        agent:{
+          compliance:"Quality risk assessed. The final quality gate is escaping <b>12% defects</b>, exposing recall and warranty liability — <b>calibration drift</b> on 4 gauges is the root cause. I can save the register with the risk matrix.",
+          operational:"Risk scan complete. Line 4 scores <b>High</b> (70). Top driver: <b>unplanned CNC downtime</b> across 2,310 work orders, plus a 12% defect escape at final inspection. Save as an operational risk report?",
+          financial:"Maintenance risk analysis done. <b>9 assets</b> are overdue on preventive maintenance and converting to breakdowns at 3.1× cost. Want me to save the exposure breakdown?",
+          process:"Process risk mapped. A <b>re-inspection loop</b> at the quality gate is driving rework and scrap. I can save the variant risk view as a report.",
+        },
+      },
+      supply:{ label:'Supply Chain', icon:'local_shipping',
+        reports:[
+          { id:'sc-supplier', title:'Supplier Risk Assessment', category:'financial', source:'SCM · Supplier_Master', updated:'20m ago', score:68, defaultTab:'register',
+            summary:'<b>Single-source dependency</b> on 6 critical components is the dominant supply risk, and two suppliers show <b>financial-distress</b> signals. Dual-sourcing the top 3 components would cut <b>€640K</b> of disruption exposure.',
+            kpis:[['inventory_2','1,240','Suppliers','#C8C8CC'],['hub','68','Risk index · High','#E0992E'],['warning','6','Single-source','#E5484D'],['euro_symbol','€1.3M','Exposure','#E0992E']],
+            miniKpis:[['6','Single-source'],['€1.3M','Exposure'],['2','Distressed']] },
+          { id:'sc-logistics', title:'Logistics & Lead-Time Risk', category:'operational', source:'TMS · Shipments', updated:'3h ago', score:61, defaultTab:'matrix',
+            summary:'Customs clearance adds an average <b>14-day hold</b> on inbound ocean freight, breaching lead-time SLAs on <b>320 shipments</b>. Pre-clearance and a secondary port would recover <b>9 days</b> per shipment.',
+            kpis:[['local_shipping','8,640','Shipments','#C8C8CC'],['schedule','61','Risk index · High','#E0992E'],['hourglass_top','320','SLA breaches','#E5484D'],['euro_symbol','€520K','Exposure','#E0992E']],
+            miniKpis:[['320','Breaches'],['€520K','Exposure'],['14d','Customs hold']] },
+          { id:'sc-inventory', title:'Inventory & Stockout Risk', category:'process', source:'ERP · Inventory_Position', updated:'1d ago', score:52, defaultTab:'riskmap',
+            summary:'Forecast error on <b>A-class SKUs</b> is driving stockouts and expedite cost. Safety stock is mis-allocated — overstocked on slow movers, thin on fast movers. Demand-sensing would lift service level to <b>97%</b>.',
+            kpis:[['inventory','42,800','SKUs','#C8C8CC'],['insights','52','Risk index · Elevated','#E0992E'],['production_quantity_limits','38','Stockout SKUs','#E0992E'],['euro_symbol','€240K','Exposure','#E0992E']],
+            miniKpis:[['38','Stockouts'],['€240K','Exposure'],['93%','Service level']] },
+        ],
+        register:[
+          { name:'Single-source dependency · 6 components', cat:'financial', l:4, i:5, exposure:'€460K', owner:'Procurement', status:'Open' },
+          { name:'Customs / port clearance delay', cat:'operational', l:5, i:3, exposure:'€210K', owner:'Logistics', status:'Open' },
+          { name:'Stockout on A-class SKU', cat:'process', l:4, i:4, exposure:'€180K', owner:'Planning', status:'Mitigating' },
+          { name:'Supplier financial distress', cat:'financial', l:3, i:5, exposure:'€240K', owner:'Procurement', status:'Monitoring' },
+          { name:'Demand forecast error', cat:'process', l:4, i:3, exposure:'€120K', owner:'Planning', status:'Mitigating' },
+          { name:'Carrier capacity shortfall', cat:'operational', l:3, i:3, exposure:'€70K', owner:'Logistics', status:'Monitoring' },
+          { name:'Tariff / duty exposure', cat:'compliance', l:2, i:4, exposure:'€90K', owner:'Trade Compliance', status:'Monitoring' },
+        ],
+        controls:[
+          { name:'Dual-sourcing coverage', eff:58 },
+          { name:'Safety-stock policy', eff:72 },
+          { name:'Supplier financial monitoring', eff:66 },
+          { name:'Customs pre-clearance', eff:79 },
+          { name:'Demand-sensing forecast', eff:84 },
+        ],
+        map:this._map('PO Raised','Delivered',{ pr:['Supplier Confirm','medium','1,240'], apr:['Production','low','9,980'], po:['QC at Source','low','9,400'], gr:['Freight Booking','high','capacity'], ir:['In Transit','low','8,640'], ia:['Customs Clearance','critical','14-day hold'], pay:['Last-Mile','high','delay risk'] }),
+        agent:{
+          compliance:"Trade-compliance scan complete. <b>Tariff exposure</b> on reclassified items is the key open item. I can save this as a report with the matrix.",
+          operational:"Logistics risk assessed. <b>Customs clearance</b> adds a 14-day hold, breaching SLA on <b>320 shipments</b>. I can save the register with the risk matrix.",
+          financial:"Supplier risk assessed. <b>6 components</b> are single-sourced and two suppliers show distress signals — the dominant exposure. Save as a financial risk report?",
+          process:"Inventory risk mapped. Forecast error on A-class SKUs is driving <b>38 stockouts</b> and expedite cost. Want me to save the exposure view?",
+        },
+      },
+    };
+  }
+  ind(){ return this.industries()[this.state.industry] || this.industries().shared; }
+  seedReports(){ return this.ind().reports; }
+  registerRaw(){ return this.ind().register; }
+  controlsRaw(){ return this.ind().controls; }
+  mapData(){ return this.ind().map; }
+  switchIndustry(id){ const inds=this.industries(); const reps=(inds[id]||inds.shared).reports; this.setState({ industry:id, reports:reps, report:reps[0].id, tab:'overview', view:'home', filter:'all', industryOpen:false, plusOpen:false, modelOpen:false }); }
+
+  /* ---------- helpers ---------- */
+  sev(s){ if(s>=20)return{label:'Critical',color:'#E5484D'}; if(s>=12)return{label:'High',color:'#E5484D'}; if(s>=6)return{label:'Medium',color:'#E0992E'}; return{label:'Low',color:'#3FB950'}; }
+  scoreSev(s){ if(s>=70)return{label:'High',color:'#E5484D'}; if(s>=50)return{label:'Elevated',color:'#E0992E'}; if(s>=30)return{label:'Moderate',color:'#E0992E'}; return{label:'Low',color:'#3FB950'}; }
+  riskColor(level){ return {critical:'#E5484D',high:'#E0992E',medium:'#E0992E',low:'#3FB950'}[level] || '#70707A'; }
+  catMeta(c){ return {
+    compliance:{label:'Compliance',color:'#9AA0AC',icon:'verified_user',title:'Compliance Risk Assessment'},
+    operational:{label:'Operational',color:'#9AA0AC',icon:'speed',title:'Operational Risk Analysis'},
+    financial:{label:'Financial',color:'#9AA0AC',icon:'payments',title:'Payment Fraud Risk'},
+    process:{label:'Process',color:'#9AA0AC',icon:'account_tree',title:'Process Risk Review'},
+  }[c]; }
+  statusMeta(s){ return {
+    Open:{color:'#E5484D',bg:'#2A1416',border:'#52232A'},
+    Mitigating:{color:'#E0992E',bg:'#2A2110',border:'#4A3A18'},
+    Monitoring:{color:'#3FB950',bg:'#12241A',border:'#1E3E2A'},
+  }[s]; }
+  parseParts(s){
+    const parts=[]; const re=/<b>(.*?)<\/b>/g; let last=0,m;
+    while((m=re.exec(s))){ if(m.index>last)parts.push({t:s.slice(last,m.index),b:false,n:true}); parts.push({t:m[1],b:true,n:false}); last=re.lastIndex; }
+    if(last<s.length)parts.push({t:s.slice(last),b:false,n:true});
+    return parts;
+  }
+  inferType(text){
+    const t=text.toLowerCase();
+    if(/fraud|duplicate|maverick|spend|cost|exposure|financial|payment/.test(t)) return 'financial';
+    if(/bottleneck|sla|wait|delay|capacity|operational|throughput/.test(t)) return 'operational';
+    if(/rework|variant|loop|process|inefficien/.test(t)) return 'process';
+    return 'compliance';
+  }
+  agentLine(type){ return (this.ind().agent || {})[type]; }
+
+  /* ---------- actions ---------- */
+  nav(view, extra){ this.setState({ view, plusOpen:false, modelOpen:false, ...(extra||{}) }); }
+  go(report, tab){ const r=this.state.reports.find(x=>x.id===report); this.nav('report',{ report, tab: tab || (r&&r.defaultTab) || 'overview' }); }
+  send(){
+    const text=(this.state.input||'').trim();
+    if(!text) return;
+    const type=this.inferType(text);
+    this.setState(st=>({
+      view:'chat', input:'', plusOpen:false, modelOpen:false, typing:true, canSave:false, chatType:type,
+      chatTitle: text.length>44 ? text.slice(0,44)+'…' : text,
+      msgs: [...(st.view==='chat'?st.msgs:[]), { role:'user', parts:this.parseParts(text) }],
+    }));
+    clearTimeout(this._t);
+    this._t=setTimeout(()=>{
+      this.setState(st=>({ typing:false, canSave:true, msgs:[...st.msgs,{ role:'agent', parts:this.parseParts(this.agentLine(st.chatType)) }] }));
+    }, 1200 + Math.random()*900);
+  }
+  saveReport(){
+    const type=this.state.chatType;
+    const base=this.state.reports.find(r=>r.category===type) || this.state.reports[0];
+    const meta=this.catMeta(type);
+    const nr={ ...base, id:'r-'+Date.now(), title:'New '+meta.title, source:'order_log.csv · CSV upload', updated:'just now' };
+    this.setState(st=>({ reports:[nr,...st.reports], canSave:false, view:'report', report:nr.id, tab:base.defaultTab, plusOpen:false, modelOpen:false }));
+  }
+
+  renderVals(){
+    const s=this.state;
+    const p=this.props||{};
+    const palettes={
+      'Mavim Blue':{accent:'#2F86E0',deep:'#1F6FD0'},
+      'Azure Blue':{accent:'#3B9EFF',deep:'#1E80E6'},
+    };
+    const pal=palettes[p.accentColor]||palettes['Mavim Blue'];
+    const accent=pal.accent;
+    const accentSoft=accent+'26';
+    const accentBorder=accent+'66';
+
+    const reports=s.reports||[];
+    const rep=reports.find(r=>r.id===s.report)||reports[0];
+
+    /* nav groups */
+    const navItem=(name,icon,active,onGo,count)=>({
+      name, icon, go:onGo,
+      color: active?'#F4F4F6':'#A6A6AC', weight: active?'600':'450',
+      bg: active?accentSoft:'transparent', iconColor: active?accent:'#8C8C94',
+      hasCount: count!=null, count,
+    });
+    const isRep=(id,tab)=> s.view==='report' && s.report===id && (tab? s.tab===tab : true);
+    const navGroups=[
+      { hasLabel:false, items:[ navItem('Risk Library','grid_view', s.view==='home', ()=>this.nav('home'), reports.length) ] },
+      { hasLabel:true, label:'Analysis', items:[
+        navItem('Risk Map','account_tree', isRep('p2p-compliance','riskmap'), ()=>this.go('p2p-compliance','riskmap')),
+        navItem('Risk Matrix','grid_on', isRep('p2p-compliance','matrix'), ()=>this.go('p2p-compliance','matrix')),
+        navItem('Risk Register','format_list_bulleted', isRep('p2p-compliance','register'), ()=>this.go('p2p-compliance','register')),
+        navItem('Controls','verified_user', isRep('p2p-compliance','controls'), ()=>this.go('p2p-compliance','controls')),
+      ]},
+      { hasLabel:true, label:'Data', items:[
+        navItem('Datasets','dataset', s.view==='simple'&&s.simpleRoute==='datasets', ()=>this.goSimple('datasets'), 3),
+        navItem('Knowledge','menu_book', s.view==='simple'&&s.simpleRoute==='knowledge', ()=>this.goSimple('knowledge')),
+      ]},
+      { hasLabel:true, label:'More', items:[
+        navItem('Settings','settings', s.view==='simple'&&s.simpleRoute==='settings', ()=>this.goSimple('settings')),
+        navItem('Audit Log','policy', s.view==='simple'&&s.simpleRoute==='audit', ()=>this.goSimple('audit')),
+      ]},
+    ];
+
+    /* recents */
+    const recents=reports.slice(0,4).map(r=>{ const m=this.catMeta(r.category); return {
+      title:r.title, meta: m.label+' · '+r.updated, icon:m.icon, iconColor:m.color, iconBg:m.color+'1f',
+      go:()=>this.go(r.id),
+    };});
+
+    /* filters */
+    const filterDefs=[['all','All'],['compliance','Compliance'],['operational','Operational'],['financial','Financial'],['process','Process']];
+    const filters=filterDefs.map(([id,label])=>{ const on=s.filter===id; return {
+      label, go:()=>this.setState({filter:id}),
+      bg: on?accentSoft:'#fff', color: on?accent:'#8C8C94', border: on?accentBorder:'#1E1E22',
+    };});
+
+    /* cards */
+    const visible=(s.filter==='all')?reports:reports.filter(r=>r.category===s.filter);
+    const cards=visible.map(r=>{ const m=this.catMeta(r.category); const ss=this.scoreSev(r.score); return {
+      title:r.title, source:r.source, updated:r.updated, score:r.score,
+      catLabel:m.label, catColor:m.color, catSoft:m.color+'1f',
+      scoreColor:ss.color, scoreLabel:ss.label, scoreSoft:ss.color+'1f', meterPct:r.score+'%',
+      signalV:r.kpis[2][1], signalK:r.kpis[2][2], exposure:r.kpis[3][1],
+      miniKpis:r.miniKpis.map(k=>({v:k[0],k:k[1]})),
+      go:()=>this.go(r.id),
+    };});
+
+    /* portfolio posture */
+    const regAll=this.registerRaw().map(r=>({...r,score:r.l*r.i}));
+    const critN=regAll.filter(r=>r.score>=20).length;
+    const highN=regAll.filter(r=>r.score>=12&&r.score<20).length;
+    const medN=regAll.filter(r=>r.score>=6&&r.score<12).length;
+    const lowN=regAll.filter(r=>r.score<6).length;
+    const openN=this.registerRaw().filter(r=>r.status==='Open').length;
+    const pIndex=Math.round(reports.reduce((a,r)=>a+r.score,0)/Math.max(1,reports.length));
+    const pSev = pIndex>=75?{label:'Critical',color:'#E5484D'} : pIndex>=60?{label:'High',color:'#E0992E'} : pIndex>=40?{label:'Elevated',color:'#E0992E'} : {label:'Low',color:'#3FB950'};
+    const posture={ index:pIndex, label:pSev.label, color:pSev.color, soft:pSev.color+'14', border:pSev.color+'55', pct:pIndex+'%' };
+    const postureStats=[
+      { k:'Critical risks', v:String(critN), sub:'register score \u2265 20', color:'#E5484D' },
+      { k:'Open items', v:String(openN), sub:'awaiting mitigation', color:'#E0992E' },
+      { k:'Total exposure', v:'\u20AC1.3M', sub:'across all risks', color:'#F4F4F6' },
+    ];
+    const totalN=regAll.length||1;
+    const sevDist=[
+      { label:'Critical', count:critN, color:'#E5484D', pct:(critN/totalN*100).toFixed(1)+'%' },
+      { label:'High', count:highN, color:'#E0992E', pct:(highN/totalN*100).toFixed(1)+'%' },
+      { label:'Medium', count:medN, color:'#E0992E', pct:(medN/totalN*100).toFixed(1)+'%' },
+      { label:'Low', count:lowN, color:'#3FB950', pct:(lowN/totalN*100).toFixed(1)+'%' },
+    ];
+
+    /* report kpis + summary parts + cat meta */
+    const repMeta=rep?this.catMeta(rep.category):this.catMeta('compliance');
+    const repSev=rep?this.scoreSev(rep.score):{label:'',color:'#F4F4F6'};
+    const repView=rep?{
+      title:rep.title, source:rep.source, updated:rep.updated,
+      icon:repMeta.icon, catColor:repMeta.color, catSoft:repMeta.color+'1f', catLabel:repMeta.label,
+      heroScore:rep.score, heroColor:repSev.color, heroLabel:repSev.label, heroSoft:repSev.color+'14', heroBorder:repSev.color+'55', heroPct:rep.score+'%',
+      stats:[rep.kpis[0],rep.kpis[2],rep.kpis[3]].map(k=>({val:k[1],key:k[2],color:k[3]})),
+      kpis:rep.kpis.map(k=>({icon:k[0],val:k[1],key:k[2],color:k[3],soft:k[3]+'1f'})),
+      summaryParts:this.parseParts(rep.summary),
+    }:{};
+
+    /* tabs */
+    const tabDefs=[['overview','Overview','dashboard'],['riskmap','Risk Map','account_tree'],['matrix','Risk Matrix','grid_on'],['register','Risk Register','format_list_bulleted'],['controls','Controls','verified_user']];
+    const tabs=tabDefs.map(([id,label,icon])=>{ const on=s.tab===id; return {
+      label, icon, go:()=>this.setState({tab:id}),
+      color: on?'#F4F4F6':'#8C8C94', under: on?accent:'transparent', iconColor: on?accent:'#70707A',
+    };});
+
+    /* risk map */
+    const md=this.mapData();
+    const byId={}; md.nodes.forEach(n=>byId[n.id]=n);
+    const mapEdges=md.edges.map(e=>{
+      const a=byId[e[0]], b=byId[e[1]], f=e[2], rework=e[3]==='rework';
+      if(rework){ const top=Math.min(a.y,b.y)-64; return { rework:true, normal:false, d:`M ${a.x} ${a.y-24} Q ${(a.x+b.x)/2} ${top} ${b.x} ${b.y-24}` }; }
+      return { normal:true, rework:false, x1:a.x, y1:a.y, x2:b.x, y2:b.y, w: (1+Math.min(3.2,(f/12340)*3.5)).toFixed(1) };
+    });
+    const mapNodes=md.nodes.map(n=>{
+      if(n.kind==='edge'){ return { name:n.name, x:n.x, y:n.y, bg:accent, border:accent, text:'#fff', subText:'#fff', radius:'999px', pad:'7px 16px', minw:'auto', hasCases:false }; }
+      const col=this.riskColor(n.risk);
+      return { name:n.name, x:n.x, y:n.y, bg:'#0D0D10', border:col, text:'#F4F4F6', subText:'#70707A', radius:'4px', pad:'9px 12px', minw:'108px', hasCases:true, cases:n.cases };
+    });
+
+    /* register */
+    const reg=this.registerRaw().map(r=>{ const score=r.l*r.i; const sv=this.sev(score); const m=this.catMeta(r.cat); const st2=this.statusMeta(r.status); return {
+      name:r.name, l:r.l, i:r.i, score, exposure:r.exposure, owner:r.owner, status:r.status,
+      color:sv.color, sevLabel:sv.label, catLabel:m.label,
+      statusColor:st2.color, statusBg:st2.bg, statusBorder:st2.border,
+    };});
+
+    /* matrix */
+    const colHeads=['Rare','Unlikely','Possible','Likely','Almost certain'];
+    const impactLabels={5:'Severe',4:'Major',3:'Moderate',2:'Minor',1:'Negligible'};
+    const matrixRows=[5,4,3,2,1].map(im=>({
+      label:impactLabels[im],
+      cells:[1,2,3,4,5].map(lk=>{ const score=im*lk; const sv=this.sev(score); const count=reg.filter(r=>r.i===im&&r.l===lk).length; return {
+        bg:sv.color+'1f', border:sv.color+'40', color:sv.color, count, has:count>0,
+      };}),
+    }));
+
+    /* controls */
+    const controls=this.controlsRaw().map(c=>{ let color,tag; if(c.eff>=85){color='#3FB950';tag='Effective';} else if(c.eff>=70){color='#E0992E';tag='Partial';} else {color='#E5484D';tag='Weak';} return {
+      name:c.name, eff:c.eff, effPct:c.eff+'%', color, soft:color+'22', border:color+'55', tag,
+    };});
+
+    /* data sources + models */
+    const setInput=(txt)=>this.setState({input:txt,plusOpen:false});
+    const dataSources=[
+      {name:'Upload event log (CSV / XES)',icon:'upload_file',bg:'#0E2718',color:'#3FB950',go:()=>setInput('Upload an event log and assess it for compliance and fraud risk')},
+      {name:'Paste a process description',icon:'edit_note',bg:'#0E2236',color:'#C8C8CC',go:()=>setInput('Here is a description of our process — assess it for risk')},
+    ];
+    const modelDefs=[['GPT-4o','#C8C8CC','Balanced'],['GPT-4o mini','#3FB950','Fast'],['o3-mini','#8C8C94','Reasoning']];
+    const models=modelDefs.map(([name,dot,badge])=>({ name, dot, badge, bg: s.model===name?accentSoft:'transparent', go:()=>this.setState({model:name,modelOpen:false}) }));
+
+    /* export buttons (tinted, no solid fill) */
+    const exportBtns=[
+      {icon:'picture_as_pdf',label:'PDF',bg:'#0D0D10',color:'#C8C8CC',border:'#1E1E22'},
+      {icon:'image',label:'PNG',bg:'#0D0D10',color:'#C8C8CC',border:'#1E1E22'},
+      {icon:'insert_chart',label:'Power BI',bg:'#0D0D10',color:'#C8C8CC',border:'#1E1E22'},
+      {icon:'ios_share',label:'Share',bg:accentSoft,color:accent,border:accentBorder},
+    ];
+
+    /* simple panels */
+    const datasets=[
+      {name:'SAP P2P Event Log',icon:'inventory',bg:'#332811',color:'#E0992E',status:'12,340 cases · 47 activities',dot:'#3FB950'},
+      {name:'O2C Data Lake',icon:'cloud',bg:'#0E2236',color:'#C8C8CC',status:'8,902 cases · 31 activities',dot:'#3FB950'},
+      {name:'order_log.csv',icon:'description',bg:'#0E2718',color:'#3FB950',status:'2,118 cases · detecting schema…',dot:'#E0992E'},
+    ];
+    const simpleCfg={
+      datasets:{title:'Datasets',grid:true,items:datasets},
+      knowledge:{title:'Knowledge',grid:false,icon:'menu_book',et:'No knowledge sources yet',eb:'Attach reference process models (BPMN), policies or SOPs so the agent can ground its risk and compliance checks.'},
+      settings:{title:'Settings',grid:false,icon:'settings',et:'Workspace settings',eb:'Model defaults, Azure AI Foundry endpoint, data residency and member access live here.'},
+      audit:{title:'Audit Log',grid:false,icon:'policy',et:'Agent audit log',eb:'Every query the agent runs against your connected systems is logged here for audit and transparency.'},
+    };
+    const sc=simpleCfg[s.simpleRoute]||simpleCfg.datasets;
+
+    const saveLabelMap={compliance:'Compliance',operational:'Operational',financial:'Payment Fraud',process:'Process'};
+
+    return {
+      accent, accentSoft, accentBorder,
+
+      isHome:s.view==='home', isChat:s.view==='chat', isReport:s.view==='report', isSimple:s.view==='simple',
+      newChat:()=>this.nav('chat',{ msgs:[], canSave:false, chatTitle:'New Risk Analysis', input:'' }),
+      goHome:()=>this.nav('home'),
+      goSettings:()=>this.goSimple('settings'),
+
+      navGroups, recents, filters, cards, reportCount:reports.length,
+      posture, postureStats, sevDist,
+
+      /* chat dock */
+      input:s.input, onInput:(e)=>this.setState({input:e.target.value}),
+      onKey:(e)=>{ if(e.key==='Enter'){ e.preventDefault(); this.send(); } },
+      send:()=>this.send(),
+      model:s.model,
+      plusOpen:s.plusOpen, togglePlus:()=>this.setState(st=>({plusOpen:!st.plusOpen,modelOpen:false})),
+      modelOpen:s.modelOpen, toggleModel:()=>this.setState(st=>({modelOpen:!st.modelOpen,plusOpen:false})),
+      dataSources, models,
+      dockPlaceholder: s.view==='chat' ? 'Reply to the agent…' : 'Ask the agent — assess a process for compliance, fraud or operational risk…',
+
+      /* chat */
+      chatTitle:s.chatTitle, typing:s.typing, canSave:s.canSave,
+      chatScrollRef:(el)=>{ this._chatEl=el; },
+      msgs:s.msgs.map(m=>({ isUser:m.role==='user', isAgent:m.role==='agent', parts:m.parts })),
+      saveReport:()=>this.saveReport(),
+      saveLabel:'Save as risk report · '+(saveLabelMap[s.chatType]||'Risk'),
+      saveIcon:'bookmark_add', saveBg:accentSoft, saveBorder:accentBorder, saveColor:accent,
+
+      /* report */
+      rep:repView, tabs, exportBtns,
+      tabOverview:s.tab==='overview', tabRiskmap:s.tab==='riskmap', tabMatrix:s.tab==='matrix', tabRegister:s.tab==='register', tabControls:s.tab==='controls',
+      mapEdges, mapNodes,
+      colHeads, matrixRows,
+      register:reg, registerCount:reg.length, totalExposure:'€1.3M',
+      controls,
+
+      /* simple */
+      simpleTitle:sc.title, simpleIsGrid:sc.grid, simpleIsEmpty:!sc.grid,
+      simpleItems:(sc.items||[]).map(x=>({...x})),
+      simpleIcon:sc.icon||'', simpleEmptyTitle:sc.et||'', simpleEmptyBody:sc.eb||'',
+    };
+  }
+
+  goSimple(route){ this.nav('simple',{ simpleRoute:route }); }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# env / secrets
+.env
+
+# backend runtime cache + temp uploads
+backend/current_params.json
+backend/temp_*.csv
+
+# OS
+.DS_Store
+Thumbs.db

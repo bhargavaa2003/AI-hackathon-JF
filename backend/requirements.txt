@@ -1,0 +1,11 @@
+# pip alternative to uv. Versions pinned loosely; uv.lock is the source of truth.
+fastapi
+uvicorn[standard]
+python-multipart
+pm4py
+pandas
+numpy
+scipy
+simpy
+openai
+python-dotenv
